@@ -1,5 +1,5 @@
 'use strict';
-const request = require('request-promise');
+const request = require('../helpers/http-request');
 const Fuse = require('fuse.js');
 const channels = require('../sirius-channels.json');
 

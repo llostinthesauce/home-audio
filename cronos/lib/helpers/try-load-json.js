@@ -4,7 +4,7 @@ const logger = require('sonos-discovery/lib/helpers/logger');
 
 function tryLoadJson(path) {
   try {
-    const fileContent = fs.readFileSync(path);
+    const fileContent = fs.readFileSync(path, 'utf8');
     const parsedContent = JSON5.parse(fileContent);
     return parsedContent;
   } catch (e) {

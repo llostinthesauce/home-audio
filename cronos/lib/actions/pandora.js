@@ -1,7 +1,6 @@
 'use strict';
 const url = require('url');
 const querystring = require('querystring');
-const Anesidora = require('anesidora');
 const Fuse = require('fuse.js');
 const settings = require('../../settings');
 
@@ -110,6 +109,12 @@ function pandora(player, values) {
   }
 
   if (settings && settings.pandora) {
+    // Optional since 2026-11-29: anesidora depends on the deprecated `request` package, so it is
+    // no longer installed by default. Run `npm install anesidora` to use Pandora.
+    let Anesidora;
+    try { Anesidora = require('anesidora'); } catch (e) {
+      return Promise.reject(new Error('Pandora support needs the optional anesidora package: npm install anesidora'));
+    }
     var pAPI = new Anesidora(settings.pandora.username, settings.pandora.password);
 
     if (cmd == 'play') {

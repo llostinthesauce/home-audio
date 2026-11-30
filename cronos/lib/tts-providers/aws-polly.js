@@ -3,7 +3,6 @@ const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const AWS = require('aws-sdk');
 const fileDuration = require('../helpers/file-duration');
 const settings = require('../../settings');
 const logger = require('sonos-discovery/lib/helpers/logger');
@@ -18,6 +17,12 @@ function polly(phrase, voiceName) {
   if (!settings.aws) {
     return Promise.resolve();
 
+  }
+  // Optional since 2026-11-29: aws-sdk v2 is end-of-life and no longer installed by default.
+  // Run `npm install aws-sdk` to use AWS Polly.
+  let AWS;
+  try { AWS = require('aws-sdk'); } catch (e) {
+    return Promise.reject(new Error('AWS Polly needs the optional aws-sdk package: npm install aws-sdk'));
   }
 
   // Construct a filesystem neutral filename
