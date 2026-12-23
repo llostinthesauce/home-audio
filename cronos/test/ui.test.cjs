@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function app(initialStorage = {}) {
+function app(initialStorage = {}, search = '') {
   const elements = new Map();
   function element() {
     return { classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
@@ -14,6 +14,7 @@ function app(initialStorage = {}) {
   const storage = new Map(Object.entries({sonos_preset_revision:'20261006-impact', ...initialStorage}));
   const timers = new Map(); let timerId = 0;
   const context = vm.createContext({
+    location: { search }, URLSearchParams,
     document: { getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); },
       addEventListener() {}, createElement: element, hidden: false, activeElement: null },
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k) },
@@ -27,6 +28,14 @@ function app(initialStorage = {}) {
   vm.runInContext('showToast = () => {};', context);
   return { run: code => vm.runInContext(code, context), storage, timers };
 }
+
+test('the waiting message renders a configurable room name as plain text', () => {
+  const name = 'Studio <A> & Lounge';
+  const a = app({}, '?' + new URLSearchParams({room: name}));
+  a.run('dom.basicControls.appendChild = el => dom.basicControls.children.push(el); renderControls()');
+  assert.equal(a.run('dom.basicControls.innerHTML'), '');
+  assert.equal(a.run('dom.basicControls.children[0].textContent'), 'Waiting for ' + name + '…');
+});
 
 test('saved music surround is the observed value subsequently applied by the preset', async () => {
   const a = app();

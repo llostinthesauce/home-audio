@@ -1027,7 +1027,14 @@ function buildControl(key) {
     '" step="' + (control.step || 1) + '" value="' + (value == null ? control.min : value) + '" data-control="' + key + '"></div>';
 }
 function renderControls() {
-  dom.basicControls.innerHTML = ['volume','mute'].map(buildControl).join('') || '<p class="control-note">Waiting for ' + TARGET_ROOM + '…</p>';
+  const basic = ['volume','mute'].map(buildControl).join('');
+  dom.basicControls.innerHTML = basic;
+  if (!basic) {
+    const waiting = document.createElement('p');
+    waiting.className = 'control-note';
+    waiting.textContent = 'Waiting for ' + TARGET_ROOM + '…';
+    dom.basicControls.appendChild(waiting);
+  }
   const groups = [
     ['Tone',['bass','treble','loudness']],
     ['TV & dialogue',['speechEnabled','speechLevel','nightMode','audioDelay']],
