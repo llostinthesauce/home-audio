@@ -1,1 +1,4 @@
 .DS_Store
+
+# Private half: its own local git repo, never published
+.private/
